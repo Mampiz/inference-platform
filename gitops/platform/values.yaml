@@ -1,0 +1,23 @@
+# Overwritten at bootstrap with the repository and revision being deployed.
+source:
+  repoURL: https://github.com/Mampiz/inference-platform.git
+  targetRevision: main
+
+versions:
+  agentgateway: 1.8.1
+  draExampleDriver: 0.5.0
+  keda: 2.21.2
+  kubePrometheusStack: 96.11.0
+  # The chart fix for the overlapping selectors is on main, not in a tag yet.
+  llmGateway: 8eb1899
+  router: v1.1.0
+
+# platform-infra already runs Prometheus. Turn this on for a cluster without it.
+monitoring:
+  enabled: false
+
+# Mock GPUs published through Dynamic Resource Allocation, for clusters with no
+# accelerator. With real ones, install the driver of their vendor instead.
+mockGPUs:
+  enabled: false
+  perNode: 3

@@ -1,0 +1,1 @@
+{{ include "inference.app" (dict "name" "inference-crds" "namespace" "default" "wave" 0 "sources" (include "inference.local" (dict "root" . "path" "crds"))) }}

@@ -1,0 +1,19 @@
+{{- define "inference.keda.sources" -}}
+- repoURL: https://kedacore.github.io/charts
+  chart: keda
+  targetRevision: {{ .Values.versions.keda }}
+  helm:
+    releaseName: keda
+    valuesObject:
+      resources:
+        operator:
+          requests: { cpu: 20m, memory: 100Mi }
+          limits: { cpu: null, memory: 512Mi }
+        metricServer:
+          requests: { cpu: 20m, memory: 100Mi }
+          limits: { cpu: null, memory: 512Mi }
+        webhooks:
+          requests: { cpu: 10m, memory: 32Mi }
+          limits: { cpu: null, memory: 128Mi }
+{{- end -}}
+{{ include "inference.app" (dict "name" "keda" "namespace" "keda" "wave" 1 "sources" (include "inference.keda.sources" .)) }}

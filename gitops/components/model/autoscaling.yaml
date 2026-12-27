@@ -1,0 +1,36 @@
+# Scales on work waiting, never on CPU: a model server on a GPU is saturated
+# long before its CPU is. Down to zero, because an idle GPU costs the same as a
+# busy one.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: demo-llm
+spec:
+  scaleTargetRef: { name: demo-llm }
+  minReplicaCount: 0
+  maxReplicaCount: 3
+  pollingInterval: 5
+  cooldownPeriod: 45
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    # Requests held by the router. With no replica it is the only signal there
+    # is, so this is what brings the first one up.
+    - type: prometheus
+      name: held-by-router
+      metadata:
+        serverAddress: http://monitoring-prometheus.monitoring:9090
+        query: sum(llm_d_epp_flow_control_queue_size{inference_pool="demo-llm"}) or vector(0)
+        threshold: "4"
+        activationThreshold: "0"
+    # Requests inside the model servers, running or queued.
+    - type: prometheus
+      name: in-model-servers
+      metadata:
+        serverAddress: http://monitoring-prometheus.monitoring:9090
+        query: sum(vllm:num_requests_running{namespace="inference"} + vllm:num_requests_waiting{namespace="inference"}) or vector(0)
+        threshold: "4"
+        activationThreshold: "0"

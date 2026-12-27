@@ -1,0 +1,3 @@
+resources:
+  - https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
+  - https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.6.2/v1-manifests.yaml

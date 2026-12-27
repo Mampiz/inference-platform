@@ -1,0 +1,43 @@
+{{- define "inference.router.sources" -}}
+- repoURL: https://github.com/llm-d/llm-d-router.git
+  targetRevision: {{ .Values.versions.router }}
+  path: config/charts/llm-d-router-gateway
+  helm:
+    # Also the name of the InferencePool.
+    releaseName: demo-llm
+    valuesObject:
+      router:
+        modelServers:
+          matchLabels: { app: demo-llm }
+        monitoring:
+          provider: { name: prometheusoperator }
+          prometheus:
+            enabled: true
+            auth: { enabled: false }
+        epp:
+          image: { tag: {{ .Values.versions.router }}, pullPolicy: IfNotPresent }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 1Gi }
+          pluginsConfig:
+            apiVersion: llm-d.ai/v1
+            kind: EndpointPickerConfig
+            featureGates: [flowControl]
+            plugins:
+              - type: queue-scorer
+              - type: kv-cache-utilization-scorer
+              - type: prefix-cache-scorer
+            schedulingProfiles:
+              - name: default
+                plugins:
+                  - { pluginRef: queue-scorer, weight: 2 }
+                  - { pluginRef: kv-cache-utilization-scorer, weight: 2 }
+                  - { pluginRef: prefix-cache-scorer, weight: 3 }
+            flowControl:
+              # Requests wait here in memory. Keep it well under the limit above.
+              maxBytes: 256Mi
+              defaultRequestTTL: 60s
+              # With no replica the only way forward is to wait for a cold start.
+              noEndpointRequestTTL: 180s
+{{- end -}}
+{{ include "inference.app" (dict "name" "router" "namespace" "inference" "wave" 2 "sources" (include "inference.router.sources" .)) }}

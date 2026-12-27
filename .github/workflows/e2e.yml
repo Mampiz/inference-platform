@@ -1,0 +1,76 @@
+# The whole platform on a cluster built from nothing, with mock GPUs.
+name: e2e
+
+on:
+  push:
+    branches: [main]
+    paths: ["gitops/**", "scripts/**", ".github/**"]
+  pull_request:
+    paths: ["gitops/**", "scripts/**", ".github/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBE_CONTEXT: kind-inference
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.33.0
+          config: .github/kind/cluster.yaml
+          cluster_name: inference
+
+      # Only needed while the repository is private. The token expires with the
+      # job, and so does the cluster that holds it.
+      - name: Let Argo CD read this repository
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          kubectl create namespace argocd
+          kubectl -n argocd create secret generic inference-platform-repo \
+            --from-literal=type=git \
+            --from-literal=url="https://github.com/${GITHUB_REPOSITORY}.git" \
+            --from-literal=username=x-access-token \
+            --from-literal=password="${TOKEN}"
+          kubectl -n argocd label secret inference-platform-repo argocd.argoproj.io/secret-type=repository
+
+      - name: Install Argo CD and the root Application
+        env:
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/bootstrap.sh
+
+      - name: Wait for every application
+        run: scripts/wait-apps.sh
+
+      - name: Verify the platform
+        run: scripts/verify.sh
+
+      - name: What the platform asks for
+        if: always()
+        run: |
+          kubectl describe node | sed -n '/Allocated resources/,/Events/p'
+          kubectl get pods -A
+
+      - name: Diagnose
+        if: failure()
+        run: |
+          kubectl get events -A --field-selector type!=Normal --sort-by=.lastTimestamp | tail -40
+          kubectl -n inference get gateway,httproute,inferencepool,scaledobject,hpa,resourceclaims -o yaml | grep -vE 'uid|managedFields' | tail -250
+          kubectl -n inference logs deploy/demo-llm-epp --tail=60
+          kubectl -n inference logs deploy/inference --tail=40
+          kubectl -n llm-gateway logs deploy/llm-gateway --tail=30
+          kubectl -n argocd get applications -o json | jq -r '.items[] | .metadata.name as $n | (.status.resources // [])[] | select(.status == "OutOfSync" or (.health.status // "Healthy") != "Healthy") | "\($n): \(.kind)/\(.name) \(.status) \(.health.status // "") \(.health.message // "")"'

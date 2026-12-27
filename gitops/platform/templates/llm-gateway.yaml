@@ -1,0 +1,22 @@
+{{- define "inference.llmGateway.sources" -}}
+- repoURL: https://github.com/Mampiz/llm-gateway.git
+  targetRevision: {{ .Values.versions.llmGateway | quote }}
+  path: deploy/helm/llm-gateway
+  helm:
+    releaseName: llm-gateway
+    valuesObject:
+      fullnameOverride: llm-gateway
+      replicaCount: 1
+      podDisruptionBudget: { enabled: false }
+      secrets:
+        # Holds the client keys and OPENAI_BASE_URL, the address of the
+        # in-cluster gateway: the chart takes no other setting for it.
+        existingSecret: llm-gateway-credentials
+      config:
+        provider: openai
+        # Longer than a cold start, or the first request after an idle period fails.
+        requestTimeout: 200s
+        rateLimit: { rps: 50, burst: 100 }
+      serviceMonitor: { enabled: true, interval: 10s }
+{{- end -}}
+{{ include "inference.app" (dict "name" "llm-gateway" "namespace" "llm-gateway" "wave" 3 "sources" (include "inference.llmGateway.sources" .)) }}

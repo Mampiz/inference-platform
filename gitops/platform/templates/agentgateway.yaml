@@ -1,0 +1,20 @@
+{{- define "inference.agentgatewayCRDs.sources" -}}
+- repoURL: cr.agentgateway.dev/charts
+  chart: agentgateway-crds
+  targetRevision: {{ .Values.versions.agentgateway }}
+{{- end -}}
+{{- define "inference.agentgateway.sources" -}}
+- repoURL: cr.agentgateway.dev/charts
+  chart: agentgateway
+  targetRevision: {{ .Values.versions.agentgateway }}
+  helm:
+    releaseName: agentgateway
+    valuesObject:
+      inferenceExtension: { enabled: true }
+      resources:
+        requests: { cpu: 25m, memory: 128Mi }
+        limits: { memory: 512Mi }
+{{- end -}}
+{{ include "inference.app" (dict "name" "agentgateway-crds" "namespace" "agentgateway-system" "wave" 0 "sources" (include "inference.agentgatewayCRDs.sources" .)) }}
+---
+{{ include "inference.app" (dict "name" "agentgateway" "namespace" "agentgateway-system" "wave" 1 "sources" (include "inference.agentgateway.sources" .)) }}

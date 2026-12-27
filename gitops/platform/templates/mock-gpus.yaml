@@ -1,0 +1,13 @@
+{{- define "inference.mockGPUs.sources" -}}
+- repoURL: registry.k8s.io/dra-example-driver/charts
+  chart: dra-example-driver
+  targetRevision: {{ .Values.versions.draExampleDriver }}
+  helm:
+    releaseName: mock-gpus
+    valuesObject:
+      kubeletPlugin:
+        numDevices: {{ .Values.mockGPUs.perNode }}
+{{- end -}}
+{{- if .Values.mockGPUs.enabled -}}
+{{ include "inference.app" (dict "name" "mock-gpus" "namespace" "mock-gpus" "wave" 0 "sources" (include "inference.mockGPUs.sources" .)) }}
+{{- end }}

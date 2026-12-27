@@ -1,0 +1,24 @@
+# What this platform may deploy, and from where.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: inference
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Model serving on Kubernetes
+  sourceRepos:
+    - {{ .Values.source.repoURL }}
+    - cr.agentgateway.dev/charts
+    - registry.k8s.io/dra-example-driver/charts
+    - https://kedacore.github.io/charts
+    - https://prometheus-community.github.io/helm-charts
+    - https://github.com/llm-d/llm-d-router.git
+    - https://github.com/Mampiz/llm-gateway.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

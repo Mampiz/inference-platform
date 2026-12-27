@@ -1,0 +1,39 @@
+{{- define "inference.monitoring.sources" -}}
+- repoURL: https://prometheus-community.github.io/helm-charts
+  chart: kube-prometheus-stack
+  targetRevision: {{ .Values.versions.kubePrometheusStack }}
+  helm:
+    releaseName: monitoring
+    # Only what the autoscaler and the checks read. Same names as platform-infra.
+    valuesObject:
+      fullnameOverride: monitoring
+      kubeControllerManager: { enabled: false }
+      kubeScheduler: { enabled: false }
+      kubeEtcd: { enabled: false }
+      kubeProxy: { enabled: false }
+      kubelet: { enabled: false }
+      kubeApiServer: { enabled: false }
+      coreDns: { enabled: false }
+      alertmanager: { enabled: false }
+      grafana: { enabled: false }
+      nodeExporter: { enabled: false }
+      kubeStateMetrics: { enabled: false }
+      defaultRules: { create: false }
+      prometheusOperator:
+        admissionWebhooks: { enabled: false }
+        tls: { enabled: false }
+        resources:
+          requests: { cpu: 20m, memory: 64Mi }
+          limits: { memory: 256Mi }
+      prometheus:
+        prometheusSpec:
+          retention: 2h
+          serviceMonitorSelectorNilUsesHelmValues: false
+          podMonitorSelectorNilUsesHelmValues: false
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 1Gi }
+{{- end -}}
+{{- if .Values.monitoring.enabled -}}
+{{ include "inference.app" (dict "name" "monitoring" "namespace" "monitoring" "wave" 1 "sources" (include "inference.monitoring.sources" .)) }}
+{{- end }}
