@@ -1,0 +1,40 @@
+# Batch work, such as training or evaluation, gets two GPUs and no more, so it
+# can never take the ones the served model scales into. A job is admitted whole
+# or not at all: half of a distributed job holds GPUs and does nothing.
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: default
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: batch
+spec:
+  namespaceSelector:
+    matchLabels: { kubernetes.io/metadata.name: batch }
+  resourceGroups:
+    - coveredResources: [example.com/gpu]
+      flavors:
+        - name: default
+          resources:
+            - { name: example.com/gpu, nominalQuota: 2 }
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: batch
+spec:
+  clusterQueue: batch
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: one-gpu
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.example.com

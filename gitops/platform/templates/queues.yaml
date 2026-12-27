@@ -1,0 +1,1 @@
+{{ include "inference.app" (dict "name" "queues" "namespace" "batch" "wave" 2 "sources" (include "inference.local" (dict "root" . "path" "queues"))) }}

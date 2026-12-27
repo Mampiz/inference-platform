@@ -10,7 +10,7 @@ Where this platform stands against the [checklist for Kubernetes 1.37](https://g
 | `pod_autoscaling` | MUST | Shown: 0 to several replicas on queue length |
 | `ai_service_metrics` | MUST | Shown: model, router and gateway metrics in Prometheus |
 | `ai_inference` | MUST | Partly: Gateway API routes the traffic. Weighted and header routing not shown |
-| `gang_scheduling` | MUST | Not yet |
+| `gang_scheduling` | MUST | Shown: Kueue admits a job whole or starts none of its pods |
 | `robust_controller` | MUST | Not yet |
 | `cluster_autoscaling` | MUST | Needs a cloud |
 | `accelerator_metrics` | MUST | Needs a real GPU |

@@ -12,7 +12,7 @@ for values in values.yaml values-kind.yaml; do
   helm lint --quiet gitops/platform -f "gitops/platform/${values}"
   helm template platform gitops/platform -f "gitops/platform/${values}" | validate
 done
-for component in gateway model; do
+for component in gateway model queues; do
   echo "${component}"
   kubectl kustomize "gitops/components/${component}" | validate
 done

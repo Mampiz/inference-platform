@@ -12,6 +12,7 @@ spec:
     - {{ .Values.source.repoURL }}
     - cr.agentgateway.dev/charts
     - registry.k8s.io/dra-example-driver/charts
+    - registry.k8s.io/kueue/charts
     - https://kedacore.github.io/charts
     - https://prometheus-community.github.io/helm-charts
     - https://github.com/llm-d/llm-d-router.git

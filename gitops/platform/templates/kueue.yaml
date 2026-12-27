@@ -1,0 +1,21 @@
+{{- define "inference.kueue.sources" -}}
+- repoURL: registry.k8s.io/kueue/charts
+  chart: kueue
+  targetRevision: {{ .Values.versions.kueue }}
+  helm:
+    releaseName: kueue
+    valuesObject:
+      controllerManager:
+        manager:
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: null, memory: 512Mi }
+      managerConfig:
+        structuredOverrides:
+          resources:
+            # Counts the devices of a claim against the quota below.
+            deviceClassMappings:
+              - name: example.com/gpu
+                deviceClassNames: [gpu.example.com]
+{{- end -}}
+{{ include "inference.app" (dict "name" "kueue" "namespace" "kueue-system" "wave" 1 "sources" (include "inference.kueue.sources" .)) }}

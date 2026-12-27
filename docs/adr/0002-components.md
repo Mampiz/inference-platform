@@ -15,6 +15,7 @@ The target is the [Kubernetes AI Conformance](https://github.com/cncf/k8s-ai-con
 | Choosing the replica | llm-d Router | The endpoint picker moved there from the Gateway API project. It looks at queues and cached prefixes, and holds requests while there is no replica |
 | GPUs | Dynamic Resource Allocation | Stable in Kubernetes, and the model asks for a device the same way with the mock driver and with a real one |
 | Autoscaling | KEDA on queue length | CPU says nothing about how busy a GPU is, and the HorizontalPodAutoscaler alone does not go to zero |
+| Batch jobs | Kueue | Admits a distributed job whole or not at all, and counts the devices of a claim against a quota |
 | Model server in CI | llm-d-inference-sim | It has the API, the queue and the metrics of vLLM, on 50m of CPU |
 
 ## Alternatives rejected

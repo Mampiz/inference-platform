@@ -6,7 +6,7 @@ cd "$(dirname "$0")" && source ./lib.sh
 
 # The root app plus one per file in gitops/platform/templates (agentgateway
 # holds two). Counting them avoids calling it done while waves are missing.
-EXPECTED="${EXPECTED:-11}"
+EXPECTED="${EXPECTED:-13}"
 TIMEOUT="${TIMEOUT:-900}"
 
 list() {
