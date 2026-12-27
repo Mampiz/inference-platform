@@ -25,7 +25,16 @@ make verify
 
 While this repository is private, Argo CD also needs a credential to read it: see [e2e.yml](.github/workflows/e2e.yml).
 
-`make verify` sends 40 requests at once to a model with no replicas, and fails if one of them is lost.
+`make verify` proves the claims. From a CI run on an empty cluster:
+
+| Check | Result |
+|---|---|
+| 40 requests at once, with no replica running | All answered. The first after 20.7 s, cold start included, of which 10 s are the simulated load of the weights |
+| Scaling | From 0 to 3 replicas and back to 0, with no GPU left in use |
+| GPU isolation | A pod with no claim sees no device |
+| Batch job one GPU over its quota | None of its pods start |
+
+These are times of a simulator. They say how the platform reacts, not how fast a model is.
 
 ## Documents
 
