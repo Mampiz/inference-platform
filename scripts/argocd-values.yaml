@@ -46,6 +46,10 @@ repoServer:
     requests: { cpu: 50m, memory: 128Mi }
     limits: { memory: 512Mi }
 redis:
+  # The chart takes Redis from ECR Public, which often refuses GitHub's shared
+  # runners with "429 Too Many Requests". This is the same image, by digest.
+  image:
+    repository: docker.io/library/redis
   resources:
     requests: { cpu: 10m, memory: 32Mi }
     limits: { memory: 128Mi }

@@ -9,8 +9,7 @@ versions:
   keda: 2.21.2
   kubePrometheusStack: 96.11.0
   kueue: 0.21.2
-  # The chart fix for the overlapping selectors is on main, not in a tag yet.
-  llmGateway: 8eb1899
+  llmGateway: v1.0.2
   router: v1.1.0
 
 # platform-infra already runs Prometheus. Turn this on for a cluster without it.
