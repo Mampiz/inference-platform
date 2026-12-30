@@ -79,9 +79,11 @@ The [full table](docs/CONFORMANCE.md) goes requirement by requirement, recommend
 
 ## Documentation
 
+- [Operations](docs/OPERATIONS.md): send a request, change a limit, find out why it does not answer
 - [Conformance](docs/CONFORMANCE.md): what is shown, what is not, and why
 - [ADR 0001](docs/adr/0001-separate-repository.md): why it is not part of [platform-infra](https://github.com/Mampiz/platform-infra)
 - [ADR 0002](docs/adr/0002-components.md): the components, and what was left out
+- [Contributing](CONTRIBUTING.md) and [security](SECURITY.md), with the known limits
 
 ## License
 
