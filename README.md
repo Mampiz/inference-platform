@@ -61,8 +61,6 @@ make up
 make verify
 ```
 
-While this repository is private, Argo CD also needs a credential to read it: [e2e.yml](.github/workflows/e2e.yml) shows how.
-
 ## Against the CNCF checklist
 
 The [Kubernetes AI Conformance](https://github.com/cncf/k8s-ai-conformance) program defines what a cluster must do for AI workloads. This is a self-assessment, not a certification:

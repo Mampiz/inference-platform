@@ -34,20 +34,6 @@ jobs:
           config: .github/kind/cluster.yaml
           cluster_name: inference
 
-      # Only needed while the repository is private. The token expires with the
-      # job, and so does the cluster that holds it.
-      - name: Let Argo CD read this repository
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          kubectl create namespace argocd
-          kubectl -n argocd create secret generic inference-platform-repo \
-            --from-literal=type=git \
-            --from-literal=url="https://github.com/${GITHUB_REPOSITORY}.git" \
-            --from-literal=username=x-access-token \
-            --from-literal=password="${TOKEN}"
-          kubectl -n argocd label secret inference-platform-repo argocd.argoproj.io/secret-type=repository
-
       - name: Install Argo CD and the root Application
         env:
           REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
